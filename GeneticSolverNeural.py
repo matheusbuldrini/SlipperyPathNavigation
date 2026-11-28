@@ -52,7 +52,7 @@ class GeneticSolverNeural(Solver):
         best_model, best_fitness = self.genetic()
 
         self.model = list(best_model)
-        self.metrics["planning_succeeded"] = best_fitness > 0
+        self.metrics["planning_succeeded"] = best_fitness >= INF - self.env_config["max_episode_steps"]
         self.metrics["nodes_expanded"] = None
 
     def get_next_action(self) -> Literal[0, 1, 2, 3]:
@@ -80,8 +80,7 @@ class GeneticSolverNeural(Solver):
         return tuple(self.rng.normal(0, self.random_gen_deviation, self.model_size)) #center, deviation
 
     def select_parents(self, population, k):
-        # another (better) approach: use fitness as a weight
-        #for now, return the k with more fitness
+        #return the k with more fitness
         return self.get_best(population, k)
     
     def get_best(self, population, k):
@@ -118,6 +117,7 @@ class GeneticSolverNeural(Solver):
         #print(model)
         return tuple(model)
 
+    # get_next_gen:
     # crossover:
     #   pick randomly one entry from one parent or the other
     # then, mutation
@@ -129,7 +129,6 @@ class GeneticSolverNeural(Solver):
         limit = 10*self.population_size
 
         # keep best (elitism)
-        # for later, increase to K-best?
         best = self.get_best(population, 1)[0]
         if DEBUG: print("best" + str(best))
         new_pop[best[0]]=best[1]
@@ -149,7 +148,7 @@ class GeneticSolverNeural(Solver):
         return new_pop
 
     def evaluate_individual(self, model):
-        position, _ = self.gym_env.reset(seed=self.env_config["seed"]) # for now, keep the same seed so we can run the GA in the same map and the actions have the same result
+        position, _ = self.gym_env.reset(seed=self.env_config["seed"])
         last_pos = position
         self.metrics["planning_simulation_count"] += 1
 
@@ -170,8 +169,6 @@ class GeneticSolverNeural(Solver):
                     )
             
             position, reward, terminated, truncated, info = self.gym_env.step(action)
-            #print(f"State: {position}, Action: {action}")
-            #print(f"Score: {score}, Unique states: {len(visited)}")
 
             score -= 0.1
 
@@ -224,13 +221,6 @@ class GeneticSolverNeural(Solver):
                 if DEBUG:
                     for individual,fitness in population.items():
                         print(f"{fitness}: {individual}")
-
-                # select parents
-                parents = self.select_parents(population, 2)
-                if DEBUG: 
-                    print("selected parents:")
-                    for parent in parents:
-                        print("\t"+str(parent))
 
                 next_gen = self.get_next_gen(population)
 
