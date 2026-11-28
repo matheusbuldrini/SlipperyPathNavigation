@@ -84,14 +84,14 @@ class GeneticSolver(Solver):
             result.append(parents[parent_idx][0][i])
         return tuple(result)
 
+    # receives tuple(action1, actionN)
+    # should return just the tuple of actions (not with the fitness)
     def mutate(self, individual):
-        """Replace each selected action gene with a randomly chosen action."""
-        mutated = list(individual)
-        for i in range(len(mutated)):
+        new_actions = list(individual)
+        for i in range(len(new_actions)):
             if self.random.random() < self.mutation_rate:
-                mutated[i] = self.random.choice(self.possible_actions)
-        return tuple(mutated)
-
+                new_actions[i] = self.random.choice(self.possible_actions)
+        return tuple(new_actions)
     
     # get next gen:
     # 1st: crossover:
