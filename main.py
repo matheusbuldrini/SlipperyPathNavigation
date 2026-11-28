@@ -31,6 +31,14 @@ RENDER = False
 MAPS_GENERATOR_SEEDS = [0] #, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 MAPS_SIZE = [4, 6] #, 8, 10]
 MAPS_PROB_FROZEN_TILE = [0.6] #, 0.8, 0.9]
+# env config
+SUCCESS_RATES = [0.8] #, 0.6, 0.3]  # only important if SLIPPERY=True
+MAX_EPISODE_STEPS = [200] #[50, 100, 200]
+
+# how many games we play per config to measure the win rate
+# (the normal lake gives the same result every time, so 1 game is enough there)
+EVALUATION_GAMES = 1000
+EVALUATION_SEED = 1000  # different from the planning seed (0)
 
 
 # generate all possible maps with the above configuration
@@ -44,14 +52,6 @@ for seed in MAPS_GENERATOR_SEEDS:
 
 print(f"Generated {len(MAPS_DICT)} maps.")
 
-# env config
-SUCCESS_RATES = [0.8] #, 0.6, 0.3]  # only important if SLIPPERY=True
-MAX_EPISODE_STEPS = [200] #[50, 100, 200]
-
-# how many games we play per config to measure the win rate
-# (the normal lake gives the same result every time, so 1 game is enough there)
-EVALUATION_GAMES = 1000
-EVALUATION_SEED = 1000  # different from the planning seed (0)
 
 ENV_CONFIGS = []
 
@@ -99,16 +99,17 @@ solvers = [
     (AStarWeightedSolver, {"weight": 3.0}),
     (GreedySolver, {}),
     (AndOrSolver, {}),
-    (GeneticSolver, {}),
-    (GeneticSolverNeural, {"number_of_hidden_units": 100, "population_size": 200, "max_gens":100,
-                           "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.1,
+    (ValueIterationSolver, {"gamma":0.99, "theta":1e-4}),
+    (HillClimbingSolver, {"iterations":1000, "training_games":30}),
+    (SimulatedAnnealingSolver, {"iterations":1000, "training_games":30,
+                 "start_temperature":0.02, "end_temperature":0.0002}),
+    (GeneticSolver, {"population_size":100,"max_gens":100, "mutation_rate":0.05,"early_return":True}),
+    (GeneticSolverNeural, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
+                           "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.5,
                            "early_return":True}),
-    (GeneticSolverNeuralWithHoles, {"number_of_hidden_units": 100, "population_size": 80, "max_gens":20,
-                           "mutation_rate":0.5,"mutation_strength":0.1,"random_gen_deviation":10.0,
+    (GeneticSolverNeuralWithHoles, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
+                           "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.5,
                            "early_return":True}),
-    (ValueIterationSolver, {}),
-    (HillClimbingSolver, {}),
-    (SimulatedAnnealingSolver, {}),
     ]
 
 def _get_solver_name(solver, args):
@@ -123,8 +124,8 @@ timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 filename = f"results_{timestamp}.jsonl"
 with open(filename, "a", encoding="utf-8") as results_file:
     with tqdm(total=len(ENV_CONFIGS) * len(solvers), desc="Progress") as progress_bar:
-        for env_config in ENV_CONFIGS:
-            for solver, solver_args in solvers:
+        for solver, solver_args in solvers:
+            for env_config in ENV_CONFIGS:
                 solver_name = _get_solver_name(solver, solver_args)
                 progress_bar.desc = f"{solver_name} map={env_config["map_name"]}"
                 progress_bar.update(0)
@@ -140,7 +141,7 @@ with open(filename, "a", encoding="utf-8") as results_file:
                 # print(result)
                 RESULTS.append(result)
                 results_file.write(json.dumps(result, ensure_ascii=False) + "\n")
+                results_file.flush()
                 progress_bar.update(1)
-            results_file.flush()
 
 print(f"Results saved in {filename}")
