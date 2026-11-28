@@ -86,8 +86,8 @@ class GeneticSolver(Solver):
 
     # receives tuple(action1, actionN)
     # should return just the tuple of actions (not with the fitness)
-    def mutate(self, individual):
-        new_actions = list(individual)
+    def mutate(self, actions):
+        new_actions = list(actions)
         for i in range(len(new_actions)):
             if self.random.random() < self.mutation_rate:
                 new_actions[i] = self.random.choice(self.possible_actions)
