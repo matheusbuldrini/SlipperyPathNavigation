@@ -59,7 +59,7 @@ class Solver(ABC):
         metrics = {
             "games": number_of_games,
             "wins": len(wins),
-            "success_rate": len(wins) / number_of_games,
+            "win_rate": len(wins) / number_of_games,
             "avg_number_of_actions": float(np.mean([g["number_of_actions"] for g in games])),
             # how long the winning games took (None if it never won)
             "avg_number_of_actions_when_won": float(np.mean([g["number_of_actions"] for g in wins])) if wins else None,
