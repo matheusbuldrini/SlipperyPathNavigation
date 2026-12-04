@@ -104,12 +104,12 @@ solvers = [
     #(SimulatedAnnealingSolver, {"iterations":1000, "training_games":30,
     #             "start_temperature":0.02, "end_temperature":0.0002}),
     #(GeneticSolver, {"population_size":100,"max_gens":100, "mutation_rate":0.05,"early_return":True}),
-    (GeneticSolverNeural, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
-                           "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.5,
-                           "early_return":True}),
-    #(GeneticSolverNeuralWithHoles, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
+    #(GeneticSolverNeural, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
     #                       "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.5,
     #                       "early_return":True}),
+    (GeneticSolverNeuralWithHoles, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
+                           "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.5,
+                           "early_return":True}),
     ]
 
 def _get_solver_name(solver, args):
