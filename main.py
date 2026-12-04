@@ -28,8 +28,8 @@ RENDER = False
 
 # first, we need to generate all maps to be used. 
 # This will be a fixed list for all agents 
-MAPS_GENERATOR_SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-MAPS_SIZE = [4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30]
+MAPS_GENERATOR_SEEDS = [0, 1, 2] #, 3, 4, 5, 6, 7, 8, 9]
+MAPS_SIZE = [4, 5, 6, 8, 10] #, 12, 14, 16, 18, 20, 25, 30]
 MAPS_PROB_FROZEN_TILE = [0.8]#0.6, 0.8, 0.9]
 # env config
 SUCCESS_RATES = [1.0/3.0] #0.8, 0.6, 0.3]  # only important if SLIPPERY=True
@@ -99,11 +99,11 @@ solvers = [
     #(AStarWeightedSolver, {"weight": 3.0}),
     #(GreedySolver, {}),
     #(AndOrSolver, {}),
-    (ValueIterationSolver, {"gamma":0.99, "theta":1e-4}),
-    (HillClimbingSolver, {"iterations":1000, "training_games":30}),
-    (SimulatedAnnealingSolver, {"iterations":1000, "training_games":30,
-                 "start_temperature":0.02, "end_temperature":0.0002}),
-    #(GeneticSolver, {"population_size":100,"max_gens":100, "mutation_rate":0.05,"early_return":True}),
+    #(ValueIterationSolver, {"gamma":0.99, "theta":1e-4}),
+    #(HillClimbingSolver, {"iterations":1000, "training_games":30}),
+    #(SimulatedAnnealingSolver, {"iterations":1000, "training_games":30,
+    #             "start_temperature":0.02, "end_temperature":0.0002}),
+    (GeneticSolver, {"population_size":100,"max_gens":100, "mutation_rate":0.05,"early_return":True}),
     #(GeneticSolverNeural, {"number_of_hidden_units": 100, "population_size": 100, "max_gens":100,
     #                       "mutation_rate":0.05,"mutation_strength":0.1,"random_gen_deviation":0.5,
     #                       "early_return":True}),
