@@ -28,11 +28,11 @@ RENDER = False
 
 # first, we need to generate all maps to be used. 
 # This will be a fixed list for all agents 
-MAPS_GENERATOR_SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-MAPS_SIZE = [4, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30]
-MAPS_PROB_FROZEN_TILE = [0.6, 0.8, 0.9]
+MAPS_GENERATOR_SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+MAPS_SIZE = [4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30]
+MAPS_PROB_FROZEN_TILE = [0.8]#0.6, 0.8, 0.9]
 # env config
-SUCCESS_RATES = [1.0] #0.8, 0.6, 0.3]  # only important if SLIPPERY=True
+SUCCESS_RATES = [1.0/3.0] #0.8, 0.6, 0.3]  # only important if SLIPPERY=True
 MAX_EPISODE_STEPS = [200] #50, 100, 200]
 
 # how many games we play per config to measure the win rate
@@ -98,7 +98,7 @@ solvers = [
     (AStarWeightedSolver, {"weight": 2.5}),
     (AStarWeightedSolver, {"weight": 3.0}),
     (GreedySolver, {}),
-    #(AndOrSolver, {}),
+    (AndOrSolver, {}),
     #(ValueIterationSolver, {"gamma":0.99, "theta":1e-4}),
     #(HillClimbingSolver, {"iterations":1000, "training_games":30}),
     #(SimulatedAnnealingSolver, {"iterations":1000, "training_games":30,
