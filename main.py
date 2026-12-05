@@ -28,12 +28,12 @@ RENDER = False
 
 # first, we need to generate all maps to be used. 
 # This will be a fixed list for all agents 
-MAPS_GENERATOR_SEEDS = [0] #, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-MAPS_SIZE = [4, 6] #, 8, 10]
-MAPS_PROB_FROZEN_TILE = [0.6] #, 0.8, 0.9]
+MAPS_GENERATOR_SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+MAPS_SIZE = [4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30]
+MAPS_PROB_FROZEN_TILE = [0.8]
 # env config
-SUCCESS_RATES = [0.8] #, 0.6, 0.3]  # only important if SLIPPERY=True
-MAX_EPISODE_STEPS = [200] #[50, 100, 200]
+SUCCESS_RATES = [1.0/3.0]  # only important if SLIPPERY=True
+MAX_EPISODE_STEPS = [200]
 
 # how many games we play per config to measure the win rate
 # (the normal lake gives the same result every time, so 1 game is enough there)
@@ -124,8 +124,16 @@ timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 filename = f"results_{timestamp}.jsonl"
 with open(filename, "a", encoding="utf-8") as results_file:
     with tqdm(total=len(ENV_CONFIGS) * len(solvers), desc="Progress") as progress_bar:
-        for solver, solver_args in solvers:
-            for env_config in ENV_CONFIGS:
+        for env_config in ENV_CONFIGS:
+            for solver, solver_args in solvers:
+
+                # limit GAs to 3 map seeds and 5 map sizes - they take too long
+                is_genetic = solver in [GeneticSolver, GeneticSolverNeural, GeneticSolverNeuralWithHoles]
+                if is_genetic and (env_config["map_name"][0] not in [4, 5, 6, 8, 10]
+                                   or env_config["map_name"][2] not in [0, 1, 2]):
+                    progress_bar.update(1)
+                    continue
+
                 solver_name = _get_solver_name(solver, solver_args)
                 progress_bar.desc = f"{solver_name} map={env_config["map_name"]}"
                 progress_bar.update(0)
