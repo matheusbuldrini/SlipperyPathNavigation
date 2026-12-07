@@ -52,7 +52,9 @@ class GeneticSolverNeural(Solver):
         best_model, best_fitness = self.genetic()
 
         self.model = list(best_model)
-        self.metrics["planning_succeeded"] = best_fitness >= INF - self.env_config["max_episode_steps"]
+        # a game that reaches the goal scores +1000 (minus at most 1.8 per step),
+        # a game that does not reach it scores at most 0.1 per step, so > 500 means the goal was reached
+        self.metrics["planning_succeeded"] = best_fitness > 500
         self.metrics["nodes_expanded"] = None
 
     def get_next_action(self) -> Literal[0, 1, 2, 3]:
