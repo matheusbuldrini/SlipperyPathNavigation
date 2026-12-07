@@ -254,6 +254,36 @@ def table_horizon():
             f.write(f"{n},{t},{mean(v)}\n")
 
 
+def table_cost():
+    # slippery maps, p = 0.8: moves per game on 8x8, planning time and nodes on 20x20
+    names = [("A*", "A$^*$ (fixed path)"), ("Replanning A*", "Replanning A$^*$"), ("Hill Climbing", "Hill climbing"),
+             ("Simulated Annealing", "Simulated annealing"), ("Value Iteration", "Value iteration")]
+    lines = [r"\begin{tabular}{lrrr}", r"\toprule",
+             r"Method & Moves per game (8$\times$8) & Planning time (s, 20$\times$20) & Nodes expanded (20$\times$20) \\",
+             r"\midrule"]
+    for s, label in names:
+        moves = stat(s, 8, 0.8, "avg_number_of_actions")
+        time = stat(s, 20, 0.8, "planning_time_seconds")
+        nodes = stat(s, 20, 0.8, "nodes_expanded")
+        nodes_txt = "--" if nodes is None else f"{nodes:,.0f}".replace(",", "{,}")
+        lines.append(f"{label} & {moves:.1f} & {time:.2f} & {nodes_txt} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    open(f"{OUT}/table_cost.tex", "w").write("\n".join(lines))
+
+
+def table_ga_time():
+    # training time (s) of the genetic algorithms, averaged over map seeds 0-4
+    lines = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
+             r"& \multicolumn{2}{c}{4$\times$4} & \multicolumn{2}{c}{6$\times$6} & \multicolumn{2}{c}{8$\times$8} \\",
+             r"\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}",
+             r"Method & det. & $p=1/3$ & det. & $p=1/3$ & det. & $p=1/3$ \\", r"\midrule"]
+    for s in GA:
+        cells = [f"{stat(s, n, p, 'planning_time_seconds'):.0f}" for n in (4, 6, 8) for p in (1.0, 1 / 3)]
+        lines.append(s + " & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    open(f"{OUT}/table_ga_time.tex", "w").write("\n".join(lines))
+
+
 FIXED = ["BFS", "IDS", "Greedy", "Dijkstra", "A*", "Weighted A* (1.5)", "Weighted A* (2.0)", "Weighted A* (3.0)"]
 
 
@@ -296,4 +326,6 @@ if __name__ == "__main__":
     table_deterministic([8, 20])
     table_ga()
     table_horizon()
+    table_cost()
+    table_ga_time()
     print("assets written to", OUT)
